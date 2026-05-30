@@ -13,15 +13,24 @@
 
 ## 기술 스택
 - Next.js 14 (App Router) · TypeScript · Tailwind CSS
-- Prisma + SQLite (로컬 자립형 — 외부 계정 불필요)
+- Prisma + PostgreSQL (Neon / Supabase / Vercel Postgres 등)
 - 서버 액션 기반 mutation, 쿠키 기반 경량 로그인
 
 ## 실행 방법
 ```bash
 npm install
-npm run setup     # prisma generate + db push + 시드 데이터
-npm run dev       # http://localhost:3000
+cp .env.example .env          # DATABASE_URL을 본인 Postgres 연결 문자열로 수정
+npm run setup                 # prisma generate + db push + 시드 데이터
+npm run dev                   # http://localhost:3000
 ```
+
+> 무료 Postgres가 필요하면 [Neon](https://neon.tech) 또는 [Supabase](https://supabase.com)에서 1분 만에 발급할 수 있어요.
+
+## Vercel 배포
+1. Vercel 프로젝트 → **Storage** 탭에서 Postgres(Neon) 추가, 또는 Neon/Supabase에서 만든 연결 문자열 준비
+2. Vercel 프로젝트 → **Settings → Environment Variables** 에 `DATABASE_URL` 추가 (직접 연결 문자열 권장)
+3. **Redeploy** — 빌드 시 `prisma db push`가 테이블을 자동 생성합니다
+4. (선택) 데모 데이터 주입: 로컬에서 `DATABASE_URL="<프로덕션 URL>" npm run db:seed`
 
 DB를 처음부터 다시 만들려면:
 ```bash
@@ -35,7 +44,7 @@ npm run db:reset
 
 ## 프로덕션 전환 메모
 - 경량 닉네임 로그인 → Supabase Auth / 소셜 로그인으로 교체
-- SQLite → Supabase(Postgres). `prisma/schema.prisma`의 `provider`만 바꾸고 배열 필드를 네이티브 타입으로 전환 가능
+- 트래픽이 늘면 DATABASE_URL을 커넥션 풀러(PgBouncer) 문자열로 바꾸고 `directUrl` 추가 권장
 - 이미지: 현재 URL 입력 → Storage 업로드로 교체
 
 ## 디렉터리
