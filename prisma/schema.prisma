@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 빌더(사용자). MVP에서는 닉네임만으로 가입/로그인.
+model User {
+  id        String   @id @default(cuid())
+  nickname  String   @unique
+  bio       String   @default("")
+  tools     String   @default("[]") // JSON 배열: 사용 툴 태그
+  credit    Int      @default(3) // 피드백 크레딧(시작 시 3개 지급)
+  createdAt DateTime @default(now())
+
+  projects   Project[]
+  feedbacks  Feedback[]
+  reactions  Reaction[]
+  creditLogs CreditLog[]
+}
+
+// 프로젝트 = 구조화된 기획 기록
+model Project {
+  id     String @id @default(cuid())
+  owner  User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  ownerId String
+
+  title    String // 프로젝트명
+  oneLiner String // 한 줄 소개
+
+  // 7절 구조화 템플릿
+  whatBuilt     String  @default("") // 1. 무엇을 만들었나(상세)
+  whyBuilt      String  @default("") // 2. 왜 만들었나(문제)
+  personaTags   String  @default("[]") // 3. 주 페르소나(태그, JSON 배열)
+  personaDetail String  @default("") // 3. 페르소나 상세
+  useSituation  String  @default("") // 4. 사용 상황
+  kpis          String  @default("[]") // 5. KPI: JSON [{name,target,current}]
+  userFeedback  String  @default("") // 6. 실제 사용자 피드백
+
+  // 메타
+  tools          String  @default("[]") // 사용 툴(JSON 배열)
+  category       String  @default("기타")
+  serviceUrl     String  @default("")
+  thumbnail      String  @default("") // 이미지 URL
+  status         String  @default("wip") // idea | wip | launched
+  feedbackWanted Boolean @default(true) // 피드백 요청 중 여부
+  pinnedQuestion String  @default("") // 콕 집어 물어보는 질문
+  boostedAt      DateTime? // 크레딧으로 큐 상단 부스트한 시각
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  feedbacks Feedback[]
+  reactions Reaction[]
+}
+
+// 구조화된 피드백
+model Feedback {
+  id        String  @id @default(cuid())
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+  author    User    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId  String
+
+  firstImpression String // ① 첫인상
+  empathy         String // ② 페르소나/문제 공감되는지
+  suggestion      String // ③ 개선 제안
+  cheer           String @default("") // ④ 한 줄 응원
+
+  markedHelpful Boolean @default(false) // 빌더가 "도움됐어요" 표시
+  createdAt     DateTime @default(now())
+}
+
+// 응원/관심 리액션
+model Reaction {
+  id        String  @id @default(cuid())
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  type      String  @default("cheer") // cheer | interest
+  createdAt DateTime @default(now())
+
+  @@unique([projectId, userId, type])
+}
+
+// 크레딧 변동 로그
+model CreditLog {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  delta     Int
+  reason    String // give_feedback | boost_queue | marked_helpful | signup
+  createdAt DateTime @default(now())
+}

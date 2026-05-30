@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-white text-ink;
+    font-size: 17px; /* Apple: 본문 17px */
+    line-height: 1.47;
+    letter-spacing: -0.374px;
+  }
+  /* 디스플레이 헤드라인 — SF Pro Display 600 + tight tracking */
+  .display {
+    @apply font-display font-semibold tracking-apple-display text-ink;
+    line-height: 1.07;
+  }
+}
+
+@layer components {
+  /* 버튼: 시스템 전체 active:scale-95 마이크로 인터랙션 */
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 text-[17px] font-normal leading-none transition active:scale-95 disabled:opacity-40 disabled:active:scale-100;
+  }
+  /* 시그니처 액션 — Action Blue 알약 */
+  .btn-primary {
+    @apply btn rounded-pill bg-action px-[22px] py-3 text-white hover:bg-action-focus;
+  }
+  /* 고스트 알약 (두 번째 CTA) */
+  .btn-secondary {
+    @apply btn rounded-pill bg-transparent px-[22px] py-3 text-action ring-1 ring-inset ring-action;
+  }
+  /* 펄 캡슐 — 중립 보조 버튼 */
+  .btn-pearl {
+    @apply btn rounded-md bg-pearl px-[14px] py-2 text-[14px] text-ink-80 ring-1 ring-inset ring-divider hover:bg-parchment;
+  }
+  /* 다크 유틸리티 (네비) */
+  .btn-dark {
+    @apply btn rounded-sm bg-ink px-[15px] py-2 text-[14px] text-white;
+  }
+
+  /* 카드: 화이트 + 1px 헤어라인, 그림자 없음, 18px 반경 */
+  .card {
+    @apply rounded-lg bg-white ring-1 ring-hairline;
+  }
+
+  /* 입력 */
+  .input {
+    @apply w-full rounded-md border border-hairline bg-white px-3.5 py-2.5 text-[17px] text-ink outline-none placeholder:text-ink-48 focus:border-action focus:ring-2 focus:ring-action/30;
+  }
+  .label {
+    @apply block text-[14px] font-semibold tracking-[-0.224px] text-ink;
+  }
+
+  /* 칩 (caption 14px) */
+  .chip {
+    @apply inline-flex items-center rounded-pill px-2.5 py-1 text-[12px] font-normal tracking-[-0.12px];
+  }
+  .chip-neutral {
+    @apply chip bg-parchment text-ink-80;
+  }
+  .chip-ink {
+    @apply chip bg-ink text-white;
+  }
+
+  /* 텍스트 링크 */
+  .link {
+    @apply text-action hover:underline;
+  }
+  .link-on-dark {
+    @apply text-action-sky hover:underline;
+  }
+}
